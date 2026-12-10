@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EGYPT IN — شاشة إصدار وإرسال فواتير العملاء التفاعلية</title>
+  <style>
+    :root {
+      --navy: #143258;
+      --navy-dark: #0e2442;
+      --teal: #0b5d56;
+      --gold: #f5b800;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --border: #d5dce4;
+      --red: #b91c1c;
+      --green: #0f766e;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1e293b; font-size: 13px; }
+
+    /* Top App Header */
+    .app-header {
+      background: linear-gradient(90deg, #163760 0%, #1d467a 100%);
+      color: #fff; padding: 12px 24px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--gold); color: var(--navy-dark);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px;
+    }
+    .brand-title h1 { margin: 0; font-size: 17px; }
+    .brand-title p { margin: 2px 0 0; font-size: 11px; color: #cbd5e1; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-top {
+      padding: 8px 14px; border-radius: 7px; border: none; font-weight: bold; cursor: pointer; font-size: 12px;
+    }
+    .btn-gold { background: var(--gold); color: #0f172a; }
+    .btn-teal { background: #0d9488; color: #fff; }
+    .btn-teal:hover { background: #0f766e; }
+
+    .container { max-width: 1480px; margin: 16px auto; padding: 0 16px; }
+
+    /* Control Panel */
+    .control-panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .control-row {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-group label { font-size: 12px; font-weight: bold; color: #334155; }
+    .search-wrap { display: flex; gap: 6px; }
+    input[type="text"], input[type="date"], select {
+      padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px;
+      font-weight: bold; color: #0f172a; background: #fff;
+    }
+    input[type="text"]:focus, select:focus { outline: 2px solid #2563eb; border-color: transparent; }
+    #code-search { width: 125px; text-align: center; text-transform: uppercase; }
+    #client-select { min-width: 250px; }
+    .btn-search {
+      background: var(--navy); color: #fff; border: none; border-radius: 7px; padding: 8px 14px;
+      font-weight: bold; cursor: pointer;
+    }
+    .btn-search:hover { background: #1e467a; }
+
+    .sub-controls {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0; gap: 10px;
+    }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      background: #f1f5f9; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px;
+      font-weight: bold; font-size: 12px; color: #1e293b;
+    }
+    .pill.wa-pill { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    #top-wa-num, #hdr-phone {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    /* Action Bar */
+    .action-bar {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 16px;
+      margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .action-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-action {
+      padding: 10px 18px; border-radius: 8px; border: none; font-weight: bold; font-size: 13px;
+      cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s;
+    }
+    .btn-wa-pdf { background: #16a34a; color: #fff; }
+    .btn-wa-pdf:hover { background: #15803d; }
+    .btn-wa-pdf:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-dl-pdf { background: var(--navy); color: #fff; }
+    .btn-dl-pdf:hover { background: #1e467a; }
+
+    /* Official Invoice Banner */
+    .invoice-shell {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .invoice-banner {
+      background: linear-gradient(90deg, #143258 0%, #1c4476 100%);
+      color: #fff; padding: 14px 20px; border-radius: 9px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .invoice-banner h2 { margin: 0; font-size: 17px; }
+    .invoice-banner span.sub { font-size: 11px; color: #cbd5e1; display: block; margin-top: 2px; }
+    .inv-meta { text-align: left; }
+    .inv-num { color: var(--gold); font-weight: bold; font-size: 14px; }
+
+    /* 3 Top Info Cards */
+    .info-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 14px;
+    }
+    .info-card {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px;
+    }
+    .info-card.highlight { border: 2px solid var(--gold); background: #fffbeb; }
+    .info-row { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 13px; }
+    .info-row:last-child { margin-bottom: 0; }
+    .info-label { color: #475569; font-weight: 600; }
+    .info-val { font-weight: bold; color: #0f172a; }
+    .val-red { color: var(--red); font-weight: 800; }
+    .val-green { color: var(--green); font-weight: 800; }
+
+    /* 3 Currency Tables */
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 16px;
+    }
+    .sum-box { background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .sum-title { padding: 8px 12px; color: #fff; font-weight: bold; text-align: center; font-size: 13px; }
+    .bg-navy { background: var(--navy); }
+    .bg-teal { background: var(--teal); }
+    .sum-table { width: 100%; border-collapse: collapse; text-align: center; }
+    .sum-table th { background: #334155; color: #fff; padding: 6px; font-size: 12px; }
+    .sum-table td { padding: 6px; border-bottom: 1px solid #e2e8f0; font-weight: 600; font-size: 12px; }
+    .sum-footer { font-weight: 800; font-size: 13px; }
+    .sum-footer.pink { background: #fee2e2; color: var(--red); }
+    .sum-footer.mint { background: #dcfce7; color: var(--green); }
+    .sum-footer.sand { background: #fef3c7; color: #92400e; }
+
+    /* Main Transactions Table */
+    .table-wrapper { border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
+    table.main-table { width: 100%; border-collapse: collapse; text-align: center; min-width: 1180px; }
+    table.main-table th {
+      background: var(--navy); color: #fff; padding: 8px 6px; font-size: 12px; border: 1px solid #2b4c77;
+    }
+    table.main-table th.col-group-green { background: var(--teal); }
+    table.main-table th.col-group-blue { background: #1d4ed8; }
+    table.main-table td {
+      padding: 7px 6px; border: 1px solid #e2e8f0; font-size: 12px; white-space: nowrap;
+    }
+    table.main-table tr:nth-child(even) { background: #f8fafc; }
+    table.main-table tr.treasury-row { background: #ecfdf5; font-weight: bold; }
+    table.main-table tfoot td {
+      background: #f1f5f9; font-weight: 800; border-top: 2px solid var(--navy); padding: 9px 6px;
+    }
+    .loader { text-align: center; padding: 40px; font-size: 15px; font-weight: bold; color: var(--navy); }
+  </style>
+</head>
+<body>
+
+<!-- Top Header -->
+<div class="app-header">
+  <div class="brand-box">
+    <div class="brand-logo">EI</div>
+    <div class="brand-title">
+      <h1>شاشة إصدار وإرسال فواتير العملاء التفاعلية</h1>
+      <p id="sync-status">متصل مباشرة بشيت EGYPT_IN_ERP LAST — كشف حساب العميل</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-top btn-gold">فاتورة العميل التفصيلية</button>
+    <button class="btn-top btn-teal" onclick="loadStatement(document.getElementById('code-search').value)">🔄 تحديث من شيت الإكسيل</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Search & Filter Panel -->
+  <div class="control-panel">
+    <div class="control-row">
+      <div class="field-group">
+        <label>بحث بكود العميل أو اختياره:</label>
+        <div class="search-wrap">
+          <input type="text" id="code-search" value="C350" placeholder="C350" onkeydown="if(event.key==='Enter') searchByCode()" />
+          <button class="btn-search" onclick="searchByCode()">🔍 بحث</button>
+          <select id="client-select" onchange="onSelectClient(this.value)">
+            <option value="C350">C350 — M HAYTHAM</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>الفترة المحاسبية (من — إلى):</label>
+        <div class="search-wrap">
+          <input type="date" id="date-from" />
+          <input type="date" id="date-to" />
+          <button class="btn-search" onclick="applyDateFilter()">تطبيق التاريخ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-controls">
+      <div class="badges-row">
+        <span class="pill">الصرف المعتمد: € <strong class="rate-eur">59</strong> | $ <strong class="rate-usd">53</strong> | £ <strong class="rate-gbp">72</strong></span>
+        <span class="pill wa-pill">واتساب العميل: <strong id="top-wa-num" dir="ltr">-</strong></span>
+      </div>
+      <div class="badges-row">
+        <span class="pill" id="top-cycle">دورة الفاتورة: كل 10 أيام</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp & PDF Action Bar -->
+  <div class="action-bar">
+    <div class="action-buttons">
+      <button id="btn-send-wa" class="btn-action btn-wa-pdf" onclick="handlePdfAction('whatsapp')">
+        📲 إرسال الفاتورة PDF عبر الواتساب مباشرة
+      </button>
+      <button id="btn-dl-pdf" class="btn-action btn-dl-pdf" onclick="handlePdfAction('download')">
+        📄 تحميل / فتح الفاتورة بصيغة PDF
+      </button>
+    </div>
+    <span style="font-size:12px; color:#166534; font-weight:600;">
+      بضغطة واحدة يتم توليد الفاتورة PDF من الشيت وإرسالها لواتساب العميل تلقائياً
+    </span>
+  </div>
+
+  <div id="loading" class="loader">⏳ جاري تحميل بيانات كشف الحساب من الشيت...</div>
+
+  <!-- Invoice Shell -->
+  <div id="dashboard-content" class="invoice-shell" style="display:none;">
+    <div class="invoice-banner">
+      <div>
+        <h2>فاتورة مطالبة مالية تفصيلية — OFFICIAL INVOICE</h2>
+        <span class="sub">EGYPT IN TOURS & EXCURSIONS — RED SEA, HURGHADA</span>
+      </div>
+      <div class="inv-meta">
+        <div class="inv-num" id="hdr-inv">رقم الفاتورة: INV-C350</div>
+        <span class="sub" id="hdr-issue-date">تاريخ الفترة: -</span>
+      </div>
+    </div>
+
+    <!-- 3 Top Cards -->
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-row"><span class="info-label">السادة / العميل:</span><span class="info-val" id="hdr-client">-</span></div>
+        <div class="info-row"><span class="info-label">هاتف / واتساب:</span><span class="info-val" id="hdr-phone" dir="ltr">-</span></div>
+        <div class="info-row"><span class="info-label">حالة الفاتورة:</span><span class="info-val" id="hdr-status">-</span></div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-row"><span class="info-label">دورة الفاتورة:</span><span class="info-val" id="hdr-cycle">-</span></div>
+        <div class="info-row"><span class="info-label">فترة المحاسبة:</span><span class="info-val" id="hdr-period">-</span></div>
+        <div class="info-row"><span class="info-label">إجمالي التشغيل:</span><span class="info-val" id="hdr-stats">-</span></div>
+      </div>
+
+      <div class="info-card highlight">
+        <div class="info-row"><span class="info-label">إجمالي المبيعات:</span><span class="info-val" id="kpi-sales">0 ج.م</span></div>
+        <div class="info-row"><span class="info-label">إجمالي المحصل:</span><span class="val-green" id="kpi-col">0 ج.م</span></div>
+        <div class="info-row" style="font-size:15px; border-top:1px dashed #cbd5e1; padding-top:6px;">
+          <span class="info-label">صافي المستحق للسداد:</span><span class="val-red" id="kpi-net">0 ج.م</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Currency Tables -->
+    <div class="summary-grid">
+      <!-- 1. Sales -->
+      <div class="sum-box">
+        <div class="sum-title bg-navy">1. تفصيل المبيعات (مصري / يورو / دولار)</div>
+        <table class="sum-table">
+          <thead><tr><th>العملة</th><th>المبلغ</th><th>الصرف</th><th>بالمصري</th></tr></thead>
+          <tbody>
+            <tr><td>مصري (EGP)</td><td id="s-egp">0</td><td>—</td><td id="s-egp-val">0</td></tr>
+            <tr><td>يورو (EUR €)</td><td id="s-eur">0</td><td class="rate-eur">59</td><td id="s-eur-val">0</td></tr>
+            <tr><td>دولار (USD $)</td><td id="s-usd">0</td><td class="rate-usd">53</td><td id="s-usd-val">0</td></tr>
+            <tr class="sum-footer pink"><td colspan="3">إجمالي الفاتورة بالمصري</td><td id="s-total">0 ج.م</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 2. Collections -->
+      <div class="sum-box">
+        <div class="sum-title bg-teal">2. تفصيل التحصيلات (شامل الإسترليني £)</div>
+        <table class="sum-table">
+          <thead><tr><th>العملة</th><th>المحصل</th><th>الصرف</th><th>بالمصري</th></tr></thead>
+          <tbody>
+            <tr><td>مصري (EGP)</td><td id="c-egp">0</td><td>—</td><td id="c-egp-val">0</td></tr>
+            <tr><td>يورو (EUR €)</td><td id="c-eur">0</td><td class="rate-eur">59</td><td id="c-eur-val">0</td></tr>
+            <tr><td>دولار (USD $)</td><td id="c-usd">0</td><td class="rate-usd">53</td><td id="c-usd-val">0</td></tr>
+            <tr><td>إسترليني (GBP £)</td><td id="c-gbp">0</td><td class="rate-gbp">72</td><td id="c-gbp-val">0</td></tr>
+            <tr class="sum-footer mint"><td colspan="3">إجمالي المحصل بالمصري</td><td id="c-total">0 ج.م</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 3. Net Due -->
+      <div class="sum-box">
+        <div class="sum-title bg-navy">3. صافي المستحق حسب العملة</div>
+        <table class="sum-table">
+          <thead><tr><th>العملة</th><th>صافي العملة</th><th>المعادل بالمصري</th></tr></thead>
+          <tbody>
+            <tr><td>مصري (EGP)</td><td id="n-egp">0</td><td id="n-egp-val">0</td></tr>
+            <tr><td>يورو (EUR €)</td><td id="n-eur">0</td><td id="n-eur-val">0</td></tr>
+            <tr><td>دولار (USD $)</td><td id="n-usd">0</td><td id="n-usd-val">0</td></tr>
+            <tr><td>إسترليني (GBP £)</td><td id="n-gbp">0</td><td id="n-gbp-val">0</td></tr>
+            <tr class="sum-footer sand"><td colspan="2">صافي المستحق بالمصري</td><td id="n-total">0 ج.م</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Main Transactions Table -->
+    <div class="table-wrapper">
+      <table class="main-table">
+        <thead>
+          <tr>
+            <th rowspan="2">#</th>
+            <th rowspan="2">التاريخ</th>
+            <th rowspan="2">الحجز</th>
+            <th rowspan="2">الرحلة / البيان</th>
+            <th rowspan="2">الفندق والغرفة</th>
+            <th rowspan="2">Area</th>
+            <th rowspan="2">الأفراد<br>(ك/ط/ر)</th>
+            <th colspan="5" class="col-group-blue">تفصيل سعر البيع وحساب Area Transfer</th>
+            <th colspan="5" class="col-group-green">تفصيل التحصيلات والمدفوعات</th>
+            <th rowspan="2">الرصيد التراكمي<br>(EGP)</th>
+            <th rowspan="2">البيان وحالة الدفع</th>
+          </tr>
+          <tr>
+            <th>يورو €</th>
+            <th>دولار $</th>
+            <th>مصري</th>
+            <th>Trans</th>
+            <th>الإجمالي</th>
+            <th class="col-group-green">يورو €</th>
+            <th class="col-group-green">إسترليني £</th>
+            <th class="col-group-green">دولار $</th>
+            <th class="col-group-green">مصري</th>
+            <th class="col-group-green">المحصل</th>
+          </tr>
+        </thead>
+        <tbody id="tx-body"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="7" id="foot-summary">إجمالي الفترة</td>
+            <td id="foot-s-eur">0</td>
+            <td id="foot-s-usd">0</td>
+            <td id="foot-s-egp">0</td>
+            <td id="foot-s-trans">0</td>
+            <td id="foot-s-tot" style="color:#1d4ed8;">0</td>
+            <td id="foot-c-eur">0</td>
+            <td id="foot-c-gbp">0</td>
+            <td id="foot-c-usd">0</td>
+            <td id="foot-c-egp">0</td>
+            <td id="foot-c-tot" class="val-green">0</td>
+            <td id="foot-net" class="val-red">0</td>
+            <td>صافي المستحق</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbyhTizp3F8BQmYdUHF3MZt0Hk0pGZpxy_QrKxwyuWPSo8G6LmAZJDC1OL7VbfNqumVD3Q/exec";
+
+  let allClients = [];
+
+  function searchByCode() {
+    const code = document.getElementById("code-search").value.trim().toUpperCase();
+    if (!code) return;
+    const sel = document.getElementById("client-select");
+    if ([...sel.options].some(o => o.value === code)) {
+      sel.value = code;
+    }
+    loadStatement(code);
+  }
+
+  function onSelectClient(code) {
+    document.getElementById("code-search").value = code;
+    loadStatement(code);
+  }
+
+  function applyDateFilter() {
+    const code = document.getElementById("code-search").value.trim().toUpperCase();
+    const dFrom = document.getElementById("date-from").value;
+    const dTo = document.getElementById("date-to").value;
+    loadStatement(code, dFrom, dTo);
+  }
+
+  async function loadStatement(clientCode = "C350", dateFrom = "", dateTo = "") {
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("dashboard-content").style.display = "none";
+
+    try {
+      let url = `${API_URL}?action=getStatement&code=${encodeURIComponent(clientCode)}`;
+      if (dateFrom) url += `&from=${encodeURIComponent(dateFrom)}`;
+      if (dateTo) url += `&to=${encodeURIComponent(dateTo)}`;
+
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (data.status !== "success") throw new Error("فشل جلب البيانات");
+
+      if (data.clients && data.clients.length > 0 && allClients.length === 0) {
+        allClients = data.clients;
+        const sel = document.getElementById("client-select");
+        sel.innerHTML = allClients.map(c =>
+          `<option value="${c.code}" ${c.code === clientCode ? "selected" : ""}>${c.code} — ${c.name}</option>`
+        ).join("");
+        document.getElementById("sync-status").innerText = `متصل مباشرة بشيت EGYPT_IN_ERP LAST (${allClients.length} عميل)`;
+      }
+
+      document.querySelectorAll(".rate-eur").forEach(el => el.innerText = data.rates.EUR);
+      document.querySelectorAll(".rate-usd").forEach(el => el.innerText = data.rates.USD);
+      document.querySelectorAll(".rate-gbp").forEach(el => el.innerText = data.rates.GBP);
+
+      document.getElementById("hdr-inv").innerText = `رقم الفاتورة: ${data.header.invoiceNo}`;
+      document.getElementById("hdr-issue-date").innerText = `الفترة: من ${data.header.dateFrom} إلى ${data.header.dateTo}`;
+      document.getElementById("hdr-client").innerText = `${data.header.clientName} (${data.header.clientCode})`;
+      document.getElementById("hdr-phone").innerText = data.header.phone || "غير مسجل";
+      document.getElementById("top-wa-num").innerText = data.header.phone || "غير مسجل";
+      document.getElementById("hdr-status").innerText = data.header.accountStatus;
+      document.getElementById("hdr-cycle").innerText = data.header.periodCycle;
+      document.getElementById("top-cycle").innerText = `دورة الفاتورة: ${data.header.periodCycle}`;
+      document.getElementById("hdr-period").innerText = `من ${data.header.dateFrom} حتى ${data.header.dateTo}`;
+      document.getElementById("hdr-stats").innerText = `${data.header.activeTrips} رحلة فعالة | ${data.header.totalPax} فرد`;
+
+      if (data.header.dateFrom && !document.getElementById("date-from").value) {
+        document.getElementById("date-from").value = data.header.dateFrom;
+      }
+      if (data.header.dateTo && !document.getElementById("date-to").value) {
+        document.getElementById("date-to").value = data.header.dateTo;
+      }
+
+      document.getElementById("kpi-sales").innerText = data.salesSummary.totalEGP;
+      document.getElementById("kpi-col").innerText = data.collectionsSummary.totalEGP;
+      document.getElementById("kpi-net").innerText = data.netDueSummary.totalEGP;
+
+      document.getElementById("s-egp").innerText = data.salesSummary.EGP;
+      document.getElementById("s-egp-val").innerText = data.salesSummary.EGP_val || data.salesSummary.EGP;
+      document.getElementById("s-eur").innerText = data.salesSummary.EUR;
+      document.getElementById("s-eur-val").innerText = data.salesSummary.EUR_val || "0";
+      document.getElementById("s-usd").innerText = data.salesSummary.USD;
+      document.getElementById("s-usd-val").innerText = data.salesSummary.USD_val || "0";
+      document.getElementById("s-total").innerText = data.salesSummary.totalEGP;
+
+      document.getElementById("c-egp").innerText = data.collectionsSummary.EGP;
+      document.getElementById("c-egp-val").innerText = data.collectionsSummary.EGP_val || data.collectionsSummary.EGP;
+      document.getElementById("c-eur").innerText = data.collectionsSummary.EUR;
+      document.getElementById("c-eur-val").innerText = data.collectionsSummary.EUR_val || "0";
+      document.getElementById("c-usd").innerText = data.collectionsSummary.USD;
+      document.getElementById("c-usd-val").innerText = data.collectionsSummary.USD_val || "0";
+      document.getElementById("c-gbp").innerText = data.collectionsSummary.GBP;
+      document.getElementById("c-gbp-val").innerText = data.collectionsSummary.GBP_val || "0";
+      document.getElementById("c-total").innerText = data.collectionsSummary.totalEGP;
+
+      document.getElementById("n-egp").innerText = data.netDueSummary.EGP;
+      document.getElementById("n-egp-val").innerText = data.netDueSummary.EGP_val || data.netDueSummary.EGP;
+      document.getElementById("n-eur").innerText = data.netDueSummary.EUR;
+      document.getElementById("n-eur-val").innerText = data.netDueSummary.EUR_val || "0";
+      document.getElementById("n-usd").innerText = data.netDueSummary.USD;
+      document.getElementById("n-usd-val").innerText = data.netDueSummary.USD_val || "0";
+      document.getElementById("n-gbp").innerText = data.netDueSummary.GBP;
+      document.getElementById("n-gbp-val").innerText = data.netDueSummary.GBP_val || "0";
+      document.getElementById("n-total").innerText = data.netDueSummary.totalEGP;
+
+      const tbody = document.getElementById("tx-body");
+      tbody.innerHTML = data.transactions.map(t => {
+        const isTreasury = (t.tid || "").startsWith("TR");
+        return `
+          <tr class="${isTreasury ? 'treasury-row' : ''}">
+            <td>${t.index}</td>
+            <td>${t.date}</td>
+            <td><strong>${t.tid}</strong></td>
+            <td>${t.tripName}</td>
+            <td>${t.hotelRoom}</td>
+            <td>${t.area}</td>
+            <td>${t.adt}/${t.chd}/${t.inf}</td>
+            <td>${t.saleEUR}</td>
+            <td>${t.saleUSD}</td>
+            <td>${t.saleEGP}</td>
+            <td>${t.extraTrans}</td>
+            <td><strong>${t.totalSaleEGP}</strong></td>
+            <td>${t.colEUR}</td>
+            <td>${t.colGBP}</td>
+            <td>${t.colUSD}</td>
+            <td>${t.colEGP}</td>
+            <td class="val-green">${t.totalColEGP}</td>
+            <td><strong>${t.runningBalance}</strong></td>
+            <td>${t.notes}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("foot-summary").innerText = `إجمالي الفترة (${data.header.activeTrips} رحلة فعالة | ${data.header.totalPax} فرد)`;
+      document.getElementById("foot-s-eur").innerText = data.salesSummary.EUR;
+      document.getElementById("foot-s-usd").innerText = data.salesSummary.USD;
+      document.getElementById("foot-s-egp").innerText = data.salesSummary.EGP;
+      document.getElementById("foot-s-trans").innerText = data.header.areaTransfer || "0";
+      document.getElementById("foot-s-tot").innerText = data.salesSummary.totalEGP;
+      document.getElementById("foot-c-eur").innerText = data.collectionsSummary.EUR;
+      document.getElementById("foot-c-gbp").innerText = data.collectionsSummary.GBP;
+      document.getElementById("foot-c-usd").innerText = data.collectionsSummary.USD;
+      document.getElementById("foot-c-egp").innerText = data.collectionsSummary.EGP;
+      document.getElementById("foot-c-tot").innerText = data.collectionsSummary.totalEGP;
+      document.getElementById("foot-net").innerText = data.netDueSummary.totalEGP;
+
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("dashboard-content").style.display = "block";
+    } catch (err) {
+      document.getElementById("loading").innerText = "❌ خطأ في الاتصال بالشيت: تأكد من صلاحية Anyone في النشر.";
+      console.error(err);
+    }
+  }
+
+  async function handlePdfAction(mode) {
+    const code = document.getElementById("code-search").value.trim().toUpperCase();
+    const btn = mode === "whatsapp" ? document.getElementById("btn-send-wa") : document.getElementById("btn-dl-pdf");
+    const oldText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = "⏳ جاري تجهيز الفاتورة PDF...";
+
+    const popup = window.open("", "_blank");
+    if (popup) {
+      popup.document.write("<h3 style='font-family:Tahoma;text-align:center;margin-top:50px;'>⏳ جاري توليد ملف الفاتورة PDF وتحويلك للواتساب...</h3>");
+    }
+
+    try {
+      const res = await fetch(`${API_URL}?action=sendPDF&code=${encodeURIComponent(code)}`);
+      const result = await res.json();
+
+      if (mode === "download" && result.pdfUrl) {
+        if (popup) popup.location.href = result.pdfUrl;
+        else window.location.href = result.pdfUrl;
+      } else if (result.status === "sent_via_bot") {
+        if (popup) popup.close();
+        alert("✅ تم إرسال الفاتورة PDF مباشرة لرقم العميل عبر البوت!");
+      } else if (result.waLink) {
+        if (popup) popup.location.href = result.waLink;
+        else window.location.href = result.waLink;
+      } else {
+        if (popup) popup.close();
+        alert("تعذر توليد الفاتورة: " + JSON.stringify(result));
+      }
+    } catch (err) {
+      if (popup) popup.close();
+      alert("خطأ في السيرفر: " + err);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = oldText;
+    }
+  }
+
+  loadStatement("C350");
+</script>
+
+</body>
+</html>
